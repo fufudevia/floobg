@@ -1,0 +1,33 @@
+# Mode dev : hot-reload backend + frontend
+# Usage : docker-compose -f docker-compose.dev.yml up
+services:
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  api:
+    build: ./backend
+    command: uvicorn api.main:app --host 0.0.0.0 --port 8000 --reload
+    ports:
+      - "8000:8000"
+    environment:
+      - REDIS_URL=redis://redis:6379/0
+      - CORS_ORIGINS=http://localhost:3000
+    volumes:
+      - ./backend:/app          # hot-reload
+      - ./backend/models:/app/models
+    depends_on:
+      - redis
+
+  worker:
+    build: ./backend
+    command: celery -A api.tasks.image_tasks.celery_app worker --loglevel=debug -Q cpu,gpu --pool=solo
+    environment:
+      - REDIS_URL=redis://redis:6379/0
+      - OMP_NUM_THREADS=4
+    volumes:
+      - ./backend:/app
+      - ./backend/models:/app/models
+    depends_on:
+      - redis

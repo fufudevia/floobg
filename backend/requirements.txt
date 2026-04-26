@@ -1,0 +1,13 @@
+fastapi>=0.111.0
+uvicorn[standard]>=0.29.0
+python-multipart>=0.0.9
+celery[redis]>=5.3.0
+redis>=5.0.0
+pydantic>=2.7.0
+
+# Image processing (logique métier — ne pas modifier les versions)
+rembg>=2.0.50
+Pillow>=10.0.0
+numpy>=1.24.0
+opencv-python>=4.8.0
+onnxruntime>=1.16.0
